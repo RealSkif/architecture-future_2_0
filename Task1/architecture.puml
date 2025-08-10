@@ -1,0 +1,102 @@
+@startuml "Будущее 2.0 - Архитектура через год"
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_WITH_LEGEND()
+
+title Архитектура системы "Будущее 2.0" через год
+
+Person(admin, "Администратор системы", "Управляет доступом и настройками")
+Person(analyst, "Бизнес-аналитик", "Создает и настраивает отчеты")
+Person(doctor, "Врач", "Просматривает медицинские данные пациентов")
+Person(finance_user, "Финансовый менеджер", "Работает с финансовыми отчетами")
+
+System_Boundary(c1, "Портал самообслуживания") {
+    Container(portal, "Портал самообслуживания",  "Веб-интерфейс для создания и просмотра отчетов")
+    Container(report_builder, "Конструктор отчетов",  "Инструмент для создания пользовательских отчетов")
+    Container(auth_service, "Сервис авторизации",  "Управление доступом и ролями пользователей")
+}
+
+System_Boundary(c2, "Слой данных") {
+    Container(data_lake, "Data Lake", "Apache Hadoop", "Хранилище всех данных в сыром виде")
+    Container(data_warehouse, "Data Warehouse", "Snowflake", "Структурированное хранилище для аналитики")
+    Container(metadata_catalog, "Каталог метаданных", "Apache Atlas", "Управление метаданными и линией данных")
+}
+
+System_Boundary(c3, "Слой обработки") {
+    Container(etl_orchestrator, "ETL Оркестратор", "Apache Airflow", "Планирование и выполнение ETL процессов")
+    Container(stream_processor, "Потоковый процессор", "Apache Kafka", "Обработка данных в реальном времени")
+    Container(data_transformer, "Трансформер данных", "Apache Spark", "Преобразование и агрегация данных")
+}
+
+System_Boundary(c4, "API Gateway") {
+    Container(api_gateway, "API Gateway", "Kong", "Единая точка входа для всех API")
+}
+
+System_Boundary(c5, "Домены") {
+    Container(medical_api, "Медицинский API", "Python, FastAPI", "API для медицинских данных")
+    Container(fintech_api, "Финтех API", "Golang, Java", "API для финансовых данных")
+    Container(ai_api, "ИИ API", "Python", "API для ИИ-сервисов")
+    Container(inventory_api, "API инвентаризации", "Java, Spring Boot", "API для данных инвентаризации")
+}
+
+System_Boundary(c6, "Легаси системы") {
+    Container(legacy_dwh, "Legacy DWH", "Microsoft SQL Server 2008", "Старое хранилище данных")
+    Container(legacy_powerbi, "Legacy Power BI", "Power BI", "Старые BI отчеты")
+}
+
+System_Boundary(c7, "Интеграции") {
+    Container(message_bus, "Шина сообщений", "Apache Kafka", "Асинхронная интеграция между системами")
+    Container(integration_layer, "Слой интеграции", "Apache Camel", "Трансформация и маршрутизация данных")
+}
+
+System_Boundary(c8, "Мониторинг") {
+    Container(monitoring, "Система мониторинга", "Prometheus, Grafana", "Мониторинг производительности и доступности")
+    Container(logging, "Система логирования", "ELK Stack", "Централизованное логирование")
+}
+
+' Связи пользователей
+admin --> portal : Управляет
+analyst --> portal : Создает отчеты
+doctor --> portal : Просматривает данные
+finance_user --> portal : Работает с финансами
+
+' Связи портала
+portal --> auth_service : Аутентификация
+portal --> api_gateway : API запросы
+report_builder --> api_gateway : API запросы
+
+' Связи API Gateway
+api_gateway --> medical_api : Медицинские данные
+api_gateway --> fintech_api : Финансовые данные
+api_gateway --> ai_api : ИИ данные
+api_gateway --> inventory_api : Данные инвентаризации
+
+' Связи доменов с данными
+medical_api --> data_warehouse : Чтение данных
+fintech_api --> data_warehouse : Чтение данных
+ai_api --> data_warehouse : Чтение данных
+inventory_api --> data_warehouse : Чтение данных
+
+' Связи обработки данных
+etl_orchestrator --> data_lake : Загрузка данных
+etl_orchestrator --> data_warehouse : Трансформация
+stream_processor --> data_lake : Потоковые данные
+
+' Связи с легаси
+integration_layer --> legacy_dwh : Миграция данных
+integration_layer --> legacy_powerbi : Интеграция отчетов
+message_bus --> integration_layer : Асинхронные сообщения
+
+' Связи мониторинга
+monitoring --> portal : Мониторинг
+monitoring --> api_gateway : Мониторинг
+monitoring --> data_warehouse : Мониторинг
+logging --> portal : Логирование
+logging --> api_gateway : Логирование
+
+' Связи метаданных
+metadata_catalog --> data_lake : Каталогизация
+metadata_catalog --> data_warehouse : Каталогизация
+
+@enduml
