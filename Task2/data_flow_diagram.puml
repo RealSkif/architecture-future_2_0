@@ -1,0 +1,153 @@
+@startuml "Будущее 2.0 - Data Flow Diagram"
+
+!define RECTANGLE class
+
+title Data Flow Diagram - Система "Будущее 2.0" с доменным разделением
+
+' Внешние источники данных
+package "Внешние источники" {
+    [Клиники] as clinics
+    [Банковские системы] as bank_systems
+    [Фармацевтические компании] as pharma_companies
+    [Производители оборудования] as equipment_manufacturers
+    [ИИ-сервисы] as ai_services
+}
+
+' Домены
+package "Домен: Медицинские услуги" {
+    [Медицинский API] as medical_api
+    [Система управления пациентами] as patient_management
+    [Система назначений] as appointment_system
+    [Медицинские данные] as medical_data
+}
+
+package "Домен: Финансовые услуги" {
+    [Финтех API] as fintech_api
+    [Система счетов] as billing_system
+    [Кредитная система] as credit_system
+    [Финансовые данные] as financial_data
+}
+
+package "Домен: ИИ и аналитика" {
+    [ИИ API] as ai_api
+    [Система диагностики] as diagnosis_system
+    [Аналитический движок] as analytics_engine
+    [ИИ модели] as ai_models
+}
+
+package "Домен: Инвентаризация и логистика" {
+    [API инвентаризации] as inventory_api
+    [Система управления запасами] as inventory_management
+    [Система закупок] as procurement_system
+    [Данные инвентаризации] as inventory_data
+}
+
+package "Домен: Управление персоналом" {
+    [API персонала] as hr_api
+    [Система управления сотрудниками] as employee_management
+    [Система расписаний] as scheduling_system
+    [Данные персонала] as hr_data
+}
+
+' Центральные системы
+package "Центральные системы" {
+    [API Gateway] as api_gateway
+    [Портал самообслуживания] as self_service_portal
+    [Каталог метаданных] as metadata_catalog
+}
+
+' Слой данных
+package "Слой данных" {
+    [Data Lake] as data_lake
+    [Data Warehouse] as data_warehouse
+}
+
+' Слой обработки
+package "Слой обработки" {
+    [ETL Оркестратор] as etl_orchestrator
+    [Потоковый процессор] as stream_processor
+    [Трансформер данных] as data_transformer
+}
+
+' Легаси системы
+package "Легаси системы" {
+    [Legacy DWH] as legacy_dwh
+    [Legacy Power BI] as legacy_powerbi
+}
+
+' Потоки данных от внешних источников
+clinics --> medical_api : Данные пациентов, назначения
+bank_systems --> fintech_api : Банковские транзакции
+pharma_companies --> inventory_api : Данные о лекарствах
+equipment_manufacturers --> inventory_api : Данные об оборудовании
+ai_services --> ai_api : ИИ модели, результаты анализа
+
+' Потоки внутри медицинского домена
+medical_api --> patient_management : Управление пациентами
+medical_api --> appointment_system : Управление назначениями
+patient_management --> medical_data : Сохранение данных пациентов
+appointment_system --> medical_data : Сохранение назначений
+medical_data --> data_lake : Сырые медицинские данные
+
+' Потоки внутри финансового домена
+fintech_api --> billing_system : Управление счетами
+fintech_api --> credit_system : Управление кредитами
+billing_system --> financial_data : Сохранение счетов
+credit_system --> financial_data : Сохранение кредитных данных
+financial_data --> data_lake : Сырые финансовые данные
+
+' Потоки внутри ИИ домена
+ai_api --> diagnosis_system : Диагностика
+ai_api --> analytics_engine : Аналитика
+diagnosis_system --> ai_models : Использование моделей
+analytics_engine --> ai_models : Обучение моделей
+ai_models --> data_lake : Результаты ИИ
+
+' Потоки внутри инвентаризации
+inventory_api --> inventory_management : Управление запасами
+inventory_api --> procurement_system : Управление закупками
+inventory_management --> inventory_data : Сохранение данных запасов
+procurement_system --> inventory_data : Сохранение закупок
+inventory_data --> data_lake : Сырые данные инвентаризации
+
+' Потоки внутри HR домена
+hr_api --> employee_management : Управление сотрудниками
+hr_api --> scheduling_system : Управление расписаниями
+employee_management --> hr_data : Сохранение данных сотрудников
+scheduling_system --> hr_data : Сохранение расписаний
+hr_data --> data_lake : Сырые HR данные
+
+' Потоки к центральным системам
+medical_api --> api_gateway : API запросы
+fintech_api --> api_gateway : API запросы
+ai_api --> api_gateway : API запросы
+inventory_api --> api_gateway : API запросы
+hr_api --> api_gateway : API запросы
+
+api_gateway --> self_service_portal : Данные для отчетов
+
+' Потоки обработки данных
+data_lake --> etl_orchestrator : Извлечение данных
+etl_orchestrator --> data_warehouse : Загрузка в DWH
+data_warehouse --> data_transformer : Трансформация
+
+' Потоковая обработка
+stream_processor --> data_lake : Потоковые данные
+
+' Потоки к легаси
+legacy_dwh --> etl_orchestrator : Миграция данных
+legacy_powerbi --> self_service_portal : Интеграция отчетов
+
+' Потоки метаданных
+metadata_catalog --> data_lake : Каталогизация
+metadata_catalog --> data_warehouse : Каталогизация
+
+' Междоменные потоки данных
+medical_data --> financial_data : Данные для биллинга
+financial_data --> medical_data : Финансовая информация пациентов
+medical_data --> ai_models : Данные для обучения ИИ
+inventory_data --> medical_data : Данные о лекарствах и оборудовании
+hr_data --> medical_data : Данные о врачах
+hr_data --> financial_data : Данные о зарплатах
+
+@enduml
